@@ -102,6 +102,22 @@
       border-color: var(--accent);
     }
 
+    .search-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .search-row input {
+      flex: 1;
+    }
+
+    .suggestions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
     .output-box {
       background: var(--surface-2);
       border: 1px solid var(--border);
@@ -169,16 +185,9 @@
       font-weight: 600;
     }
 
-    .preset-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 10px;
-    }
-
     .chip {
-      font-size: 0.82rem;
-      padding: 6px 10px;
+      font-size: 0.8rem;
+      padding: 5px 10px;
       border-radius: 999px;
     }
 
@@ -188,12 +197,16 @@
       min-height: 18px;
       margin-top: 8px;
     }
+
+    .error {
+      color: #f87171;
+    }
   </style>
 </head>
 <body>
   <main class="container">
     <h1>FPS Sensitivity Converter</h1>
-    <p class="subtitle">Convert between Aimlabs and major FPS games with cm/360°, cm difference, eDPI, ADS multiplier, and shareable URLs.</p>
+    <p class="subtitle">Convert between Aimlabs and major FPS games with cm/360°, cm difference, eDPI, ADS multiplier, and pro #tag lookup.</p>
 
     <section class="grid">
       <div class="card">
@@ -255,10 +268,18 @@
         </div>
       </div>
 
-      <div class="field" style="margin-top: 14px;">
-        <label for="proPreset">Pro & Aim Trainer Presets</label>
-        <select id="proPreset"></select>
-        <div class="preset-bar" id="quickPresets"></div>
+      <div class="field" style="margin-top: 16px;">
+        <label for="proSearchInput">Search Pro Player (Name#TAG, e.g. TenZ#VAL or ZywOo#CS2)</label>
+        <div class="search-row">
+          <input
+            id="proSearchInput"
+            type="text"
+            placeholder="Type player#tag (e.g. TenZ#VAL, ZywOo#CS2, AimBench#AIM)..."
+            autocomplete="off"
+          />
+          <button type="button" id="applyProBtn">Load Player</button>
+        </div>
+        <div class="suggestions" id="proSuggestions"></div>
       </div>
 
       <div class="actions">
@@ -270,8 +291,6 @@
   </main>
 
   <script>
-    // Degrees turned per 1 sensitivity point in each game (yaw scalar)
-    // Aimlabs uses standard 0.022 deg/count scale at sensitivity 1.0
     const GAMES = {
       aimlabs:   { name: "Aimlabs",          degPerSens: 0.022 },
       valorant:  { name: "VALORANT",         degPerSens: 0.07 },
@@ -286,13 +305,19 @@
       pubg:      { name: "PUBG",             degPerSens: 0.015 }
     };
 
-    const PRESETS = [
-      { label: "Aimlabs Benchmark (800 DPI)", game: "aimlabs", dpi: 800, sens: 1.55, ads: 1.0 },
-      { label: "Aimlabs Low-Sens (800 DPI)", game: "aimlabs", dpi: 800, sens: 1.15, ads: 1.0 },
-      { label: "Aimlabs High-Sens (1600 DPI)", game: "aimlabs", dpi: 1600, sens: 1.35, ads: 1.0 },
-      { label: "TenZ (VAL)", game: "valorant", dpi: 800, sens: 0.35, ads: 1.0 },
-      { label: "ZywOo (CS2)", game: "cs2", dpi: 400, sens: 2.0, ads: 1.0 },
-      { label: "ImperialHal (Apex)", game: "apex", dpi: 800, sens: 1.5, ads: 1.0 }
+    const PRO_PLAYERS = [
+      { handle: "AimBench#AIM",      game: "aimlabs",   dpi: 800,  sens: 1.55, ads: 1.0 },
+      { handle: "AimLow#AIM",        game: "aimlabs",   dpi: 800,  sens: 1.15, ads: 1.0 },
+      { handle: "AimHigh#AIM",       game: "aimlabs",   dpi: 1600, sens: 1.35, ads: 1.0 },
+      { handle: "TenZ#VAL",          game: "valorant",  dpi: 800,  sens: 0.35, ads: 1.0 },
+      { handle: "aspas#VAL",         game: "valorant",  dpi: 800,  sens: 0.32, ads: 1.0 },
+      { handle: "ZywOo#CS2",         game: "cs2",       dpi: 400,  sens: 2.00, ads: 1.0 },
+      { handle: "s1mple#CS2",        game: "cs2",       dpi: 400,  sens: 3.09, ads: 1.0 },
+      { handle: "niKo#CS2",          game: "cs2",       dpi: 800,  sens: 0.70, ads: 1.0 },
+      { handle: "ImperialHal#APEX",  game: "apex",      dpi: 800,  sens: 1.50, ads: 1.0 },
+      { handle: "faide#APEX",        game: "apex",      dpi: 800,  sens: 1.80, ads: 1.0 },
+      { handle: "LIP#OW2",           game: "overwatch", dpi: 800,  sens: 4.50, ads: 1.0 },
+      { handle: "Beaulo#R6",         game: "r6",        dpi: 400,  sens: 12.0, ads: 1.0 }
     ];
 
     const INCH_TO_CM = 2.54;
@@ -309,14 +334,15 @@
       cm360: document.getElementById("cm360"),
       cmDiff: document.getElementById("cmDiff"),
       edpi: document.getElementById("edpi"),
-      proPreset: document.getElementById("proPreset"),
-      quickPresets: document.getElementById("quickPresets"),
+      proSearchInput: document.getElementById("proSearchInput"),
+      applyProBtn: document.getElementById("applyProBtn"),
+      proSuggestions: document.getElementById("proSuggestions"),
       swapBtn: document.getElementById("swapBtn"),
       copyUrlBtn: document.getElementById("copyUrlBtn"),
       statusMsg: document.getElementById("statusMsg")
     };
 
-    function populateSelects() {
+    function populateGames() {
       const entries = Object.entries(GAMES);
       for (const [key, cfg] of entries) {
         els.fromGame.add(new Option(cfg.name, key));
@@ -324,26 +350,68 @@
       }
       els.fromGame.value = "aimlabs";
       els.toGame.value = "valorant";
+    }
 
-      els.proPreset.add(new Option("Choose a preset...", ""));
-      PRESETS.forEach((p, idx) => {
-        els.proPreset.add(new Option(p.label, String(idx)));
+    function setStatus(msg, isError = false) {
+      els.statusMsg.textContent = msg;
+      els.statusMsg.classList.toggle("error", isError);
+    }
 
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "chip";
-        btn.textContent = p.label;
-        btn.addEventListener("click", () => applyPreset(p));
-        els.quickPresets.appendChild(btn);
+    function applyPlayer(player) {
+      els.fromGame.value = player.game;
+      els.fromDpi.value = player.dpi;
+      els.fromSens.value = player.sens;
+      els.fromAds.value = player.ads;
+      els.proSearchInput.value = player.handle;
+      calculate();
+      setStatus(`Loaded ${player.handle} (${GAMES[player.game].name}, ${player.dpi} DPI, sens ${player.sens})`);
+    }
+
+    function findMatchingPlayers(query) {
+      const q = query.trim().toLowerCase();
+      if (!q) return PRO_PLAYERS.slice(0, 6);
+
+      const exact = PRO_PLAYERS.filter((p) => p.handle.toLowerCase() === q);
+      if (exact.length > 0) return exact;
+
+      return PRO_PLAYERS.filter((p) => {
+        const [namePart, tagPart] = p.handle.toLowerCase().split("#");
+        return (
+          p.handle.toLowerCase().includes(q) ||
+          (namePart && namePart.includes(q)) ||
+          (tagPart && (`#${tagPart}`.includes(q) || tagPart.includes(q)))
+        );
       });
     }
 
-    function applyPreset(preset) {
-      els.fromGame.value = preset.game;
-      els.fromDpi.value = preset.dpi;
-      els.fromSens.value = preset.sens;
-      els.fromAds.value = preset.ads;
-      calculate();
+    function renderSuggestions() {
+      const matches = findMatchingPlayers(els.proSearchInput.value).slice(0, 6);
+      els.proSuggestions.innerHTML = "";
+
+      matches.forEach((player) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip";
+        btn.textContent = player.handle;
+        btn.addEventListener("click", () => applyPlayer(player));
+        els.proSuggestions.appendChild(btn);
+      });
+    }
+
+    function submitPlayerSearch() {
+      const raw = els.proSearchInput.value.trim();
+      if (!raw) {
+        setStatus("Type a player#tag first (e.g. TenZ#VAL).", true);
+        return;
+      }
+
+      const matches = findMatchingPlayers(raw);
+      if (matches.length === 0) {
+        setStatus(`No pro found for "${raw}". Try e.g. TenZ#VAL, ZywOo#CS2, or AimBench#AIM.`, true);
+        return;
+      }
+
+      applyPlayer(matches[0]);
     }
 
     function calcCm360(gameKey, dpi, sens) {
@@ -409,10 +477,9 @@
       });
       const url = `${window.location.origin}${window.location.pathname}?${params.toString()}`;
       navigator.clipboard?.writeText(url).then(() => {
-        els.statusMsg.textContent = "Shareable URL copied!";
-        setTimeout(() => { els.statusMsg.textContent = ""; }, 2200);
+        setStatus("Shareable URL copied!");
       }).catch(() => {
-        els.statusMsg.textContent = url;
+        setStatus(url);
       });
     }
 
@@ -435,18 +502,22 @@
       calculate();
     });
 
-    els.proPreset.addEventListener("change", (e) => {
-      const preset = PRESETS[Number(e.target.value)];
-      if (preset) applyPreset(preset);
+    els.proSearchInput.addEventListener("input", renderSuggestions);
+    els.proSearchInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        submitPlayerSearch();
+      }
     });
-
+    els.applyProBtn.addEventListener("click", submitPlayerSearch);
     els.copyUrlBtn.addEventListener("click", copyShareUrl);
 
     [els.fromGame, els.toGame, els.fromDpi, els.toDpi, els.fromSens, els.fromAds, els.toAds]
       .forEach((el) => el.addEventListener("input", calculate));
 
-    populateSelects();
+    populateGames();
     loadFromUrl();
+    renderSuggestions();
     calculate();
   </script>
 </body>
