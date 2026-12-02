@@ -795,7 +795,6 @@
       pubg: "PUBG"
     };
 
-    // Catalogue de jeux pour la suggestion alphabétique après "#"
     const GAME_CATALOG = [
       { id: "apex", label: "Apex Legends", tag: "apex", aliases: ["apex"] },
       { id: "cod", label: "Call of Duty / Warzone", tag: "cod", aliases: ["cod", "warzone", "wz"] },
@@ -810,13 +809,75 @@
     ];
 
     const PRO_PLAYERS = [
+      // Valorant (10)
       { id: "tenz", name: "TenZ", game: "valorant", dpi: 1600, sens: 0.25 },
-      { id: "niko", name: "NiKo", game: "cs2", dpi: 400, sens: 1.35 },
-      { id: "imperialhal", name: "ImperialHal", game: "apex", dpi: 800, sens: 1.5 },
       { id: "aspas", name: "aspas", game: "valorant", dpi: 800, sens: 0.4 },
-      { id: "aceu", name: "aceu", game: "apex", dpi: 800, sens: 1.75 },
+      { id: "demon1", name: "Demon1", game: "valorant", dpi: 1600, sens: 0.16 },
+      { id: "scream", name: "ScreaM", game: "valorant", dpi: 800, sens: 0.35 },
+      { id: "chronicle", name: "Chronicle", game: "valorant", dpi: 800, sens: 0.28 },
+      { id: "derke", name: "Derke", game: "valorant", dpi: 400, sens: 0.56 },
+      { id: "less", name: "Less", game: "valorant", dpi: 800, sens: 0.24 },
+      { id: "yay", name: "yay", game: "valorant", dpi: 800, sens: 0.277 },
+      { id: "nawk", name: "nAts", game: "valorant", dpi: 800, sens: 0.35 },
+      { id: "zmjjkk", name: "ZmjjKK", game: "valorant", dpi: 1600, sens: 0.39 },
+
+      // CS2 (10)
+      { id: "niko", name: "NiKo", game: "cs2", dpi: 400, sens: 1.35 },
       { id: "shroud", name: "shroud", game: "cs2", dpi: 450, sens: 2.3 },
-      { id: "demon1", name: "Demon1", game: "valorant", dpi: 1600, sens: 0.16 }
+      { id: "s1mple", name: "s1mple", game: "cs2", dpi: 400, sens: 3.09 },
+      { id: "zywoo", name: "ZywOo", game: "cs2", dpi: 400, sens: 2.0 },
+      { id: "m0nesy", name: "m0NESY", game: "cs2", dpi: 400, sens: 2.0 },
+      { id: "ropz", name: "ropz", game: "cs2", dpi: 400, sens: 1.77 },
+      { id: "donk", name: "donk", game: "cs2", dpi: 800, sens: 1.25 },
+      { id: "device", name: "device", game: "cs2", dpi: 400, sens: 1.85 },
+      { id: "twistzz", name: "Twistzz", game: "cs2", dpi: 400, sens: 1.65 },
+      { id: "karrigan", name: "karrigan", game: "cs2", dpi: 400, sens: 1.6 },
+
+      // Apex Legends (7)
+      { id: "imperialhal", name: "ImperialHal", game: "apex", dpi: 800, sens: 1.5 },
+      { id: "aceu", name: "aceu", game: "apex", dpi: 800, sens: 1.75 },
+      { id: "faide", name: "Faide", game: "apex", dpi: 800, sens: 1.5 },
+      { id: "taxi2g", name: "Taxi2G", game: "apex", dpi: 800, sens: 1.6 },
+      { id: "sweetdreams", name: "Sweetdreams", game: "apex", dpi: 400, sens: 2.2 },
+      { id: "zero", name: "Zero", game: "apex", dpi: 800, sens: 1.3 },
+      { id: "timmy", name: "iiTzTimmy", game: "apex", dpi: 800, sens: 1.4 },
+
+      // Overwatch 2 (5)
+      { id: "proper", name: "Proper", game: "ow2", dpi: 1600, sens: 3.5 },
+      { id: "lip", name: "LIP", game: "ow2", dpi: 1600, sens: 2.5 },
+      { id: "kai", name: "Kai", game: "ow2", dpi: 800, sens: 4.5 },
+      { id: "supertf", name: "super", game: "ow2", dpi: 800, sens: 5.0 },
+      { id: "carpe", name: "Carpe", game: "ow2", dpi: 800, sens: 4.2 },
+
+      // Call of Duty / Warzone (4)
+      { id: "biffle", name: "Biffle", game: "cod", dpi: 800, sens: 6.5 },
+      { id: "aiden", name: "Aiden", game: "cod", dpi: 800, sens: 6.0 },
+      { id: "symfuhny", name: "Symfuhny", game: "cod", dpi: 800, sens: 7.0 },
+      { id: "huskkers", name: "HusKerrs", game: "cod", dpi: 800, sens: 6.2 },
+
+      // Fortnite (3)
+      { id: "bugha", name: "Bugha", game: "fortnite", dpi: 800, sens: 7.2 },
+      { id: "mongraal", name: "Mongraal", game: "fortnite", dpi: 800, sens: 8.4 },
+      { id: "peterbot", name: "Peterbot", game: "fortnite", dpi: 800, sens: 6.8 },
+
+      // Rainbow Six Siege (4)
+      { id: "beaulo", name: "Beaulo", game: "r6", dpi: 400, sens: 12 },
+      { id: "spoitsu", name: "Spoit", game: "r6", dpi: 400, sens: 10 },
+      { id: "pengu", name: "Pengu", game: "r6", dpi: 400, sens: 9 },
+      { id: "shaiiko", name: "Shaiiko", game: "r6", dpi: 400, sens: 12 },
+
+      // THE FINALS (2)
+      { id: "balise", name: "Balise", game: "thefinals", dpi: 800, sens: 12 },
+      { id: "lycommit", name: "Lycommit", game: "thefinals", dpi: 800, sens: 14 },
+
+      // Halo Infinite (3)
+      { id: "snakebite", name: "SnakeBite", game: "halo", dpi: 800, sens: 2.2 },
+      { id: "lucid", name: "Lucid", game: "halo", dpi: 800, sens: 2.5 },
+      { id: "formal", name: "FormaL", game: "halo", dpi: 800, sens: 2.0 },
+
+      // PUBG (2)
+      { id: "choco", name: "chocoTaco", game: "pubg", dpi: 800, sens: 36 },
+      { id: "twire", name: "TGLTN", game: "pubg", dpi: 800, sens: 34 }
     ];
 
     const dpiInput = document.getElementById("dpi");
@@ -841,7 +902,6 @@
 
     let currentConvertedSens = "";
     let activeProId = null;
-    // type: "game" | "player"
     let currentMatches = [];
     let selectedIndex = -1;
 
@@ -941,12 +1001,10 @@
     function openSuggestions() {
       const raw = proSearch.value.trim().toLowerCase();
 
-      // Mode hashtag "#"
       if (raw.startsWith("#")) {
         const afterHash = raw.slice(1);
         const spaceIdx = afterHash.indexOf(" ");
 
-        // L'utilisateur est encore en train de taper le nom/lettre du jeu (ex. "#v" ou "#")
         if (spaceIdx === -1) {
           const prefix = afterHash.trim();
           const sortedGames = [...GAME_CATALOG].sort((a, b) =>
@@ -967,7 +1025,6 @@
           return;
         }
 
-        // Un jeu a été suivi d'un espace : on filtre les joueurs de ce jeu
         const tagPart = afterHash.slice(0, spaceIdx).trim();
         const namePart = afterHash.slice(spaceIdx + 1).trim();
         const matchedGame = findExactGame(tagPart);
@@ -990,14 +1047,13 @@
         return;
       }
 
-      // Mode recherche normale par pseudo
       const sortedPlayers = [...PRO_PLAYERS].sort((a, b) =>
         a.name.localeCompare(b.name, "fr", { sensitivity: "base" })
       );
 
       const players = raw
         ? sortedPlayers.filter(p => p.name.toLowerCase().includes(raw))
-        : sortedPlayers.slice(0, 3);
+        : sortedPlayers.slice(0, 5);
 
       currentMatches = players.map(p => ({ type: "player", data: p }));
       selectedIndex = currentMatches.length > 0 ? 0 : -1;
