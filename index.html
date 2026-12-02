@@ -1,22 +1,20 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Convertisseur Sensi FPS</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='16' fill='%230f141e'/%3E%3Ccircle cx='32' cy='32' r='14' fill='none' stroke='%233b82f6' stroke-width='2.5'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%2393c5fd'/%3E%3C/svg%3E" />
+  <title>FPS Sensitivity Converter (cm/360°, eDPI, ADS)</title>
   <style>
     :root {
-      --bg: #080a0f;
-      --surface: rgba(18, 22, 30, 0.85);
-      --surface-2: rgba(26, 32, 44, 0.95);
-      --border: rgba(255, 255, 255, 0.08);
-      --border-focus: rgba(96, 165, 250, 0.7);
-      --text: #f1f5f9;
-      --muted: #8b95a5;
-      --accent: #3b82f6;
-      --accent-soft: rgba(59, 130, 246, 0.18);
-      --success: #16a34a;
+      --bg: #0b0d12;
+      --surface: #131722;
+      --surface-2: #1a2030;
+      --border: #283148;
+      --text: #eef2ff;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --radius: 12px;
     }
 
     * {
@@ -24,1415 +22,431 @@
     }
 
     body {
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      background-color: var(--bg);
-      color: var(--text);
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 100vh;
       margin: 0;
-      padding: 32px 16px;
-      position: relative;
-      overflow-x: hidden;
+      font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
     }
 
-    .bg-grid {
-      position: fixed;
-      inset: 0;
-      background-image:
-        linear-gradient(to right, rgba(255, 255, 255, 0.028) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
-      background-size: 42px 42px;
-      mask-image: radial-gradient(circle at center, black 45%, transparent 90%);
-      -webkit-mask-image: radial-gradient(circle at center, black 45%, transparent 90%);
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    .bg-orb {
-      position: fixed;
-      border-radius: 50%;
-      filter: blur(85px);
-      pointer-events: none;
-      z-index: 0;
-      opacity: 0.55;
-    }
-
-    .orb-1 {
-      width: 440px;
-      height: 440px;
-      background: rgba(59, 130, 246, 0.22);
-      top: 10%;
-      left: 18%;
-      animation: floatOrb1 14s ease-in-out infinite alternate;
-    }
-
-    .orb-2 {
-      width: 380px;
-      height: 380px;
-      background: rgba(14, 165, 233, 0.16);
-      bottom: 8%;
-      right: 18%;
-      animation: floatOrb2 18s ease-in-out infinite alternate;
-    }
-
-    @keyframes floatOrb1 {
-      0% { transform: translate(0, 0) scale(1); }
-      50% { transform: translate(90px, 50px) scale(1.12); }
-      100% { transform: translate(30px, -40px) scale(0.95); }
-    }
-
-    @keyframes floatOrb2 {
-      0% { transform: translate(0, 0) scale(1); }
-      50% { transform: translate(-80px, -60px) scale(1.15); }
-      100% { transform: translate(-20px, 40px) scale(0.92); }
-    }
-
-    .page-wrap {
-      position: relative;
-      z-index: 1;
-      width: 100%;
-      max-width: 500px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .card {
-      position: relative;
-      z-index: 2;
-      background: linear-gradient(180deg, rgba(20, 24, 34, 0.9) 0%, rgba(13, 16, 23, 0.95) 100%);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      padding: 28px;
-      border-radius: 20px;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
-    }
-
-    .card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 6px;
-    }
-
-    .brand-title {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .brand-logo {
-      width: 34px;
-      height: 34px;
-      flex-shrink: 0;
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 28px 18px 56px;
     }
 
     h1 {
-      margin: 0;
-      font-size: 22px;
-      font-weight: 700;
-      letter-spacing: -0.3px;
-    }
-
-    .reset-btn {
-      background: var(--surface);
-      color: #cbd5e1;
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 5px 11px;
-      font-size: 11.5px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      white-space: nowrap;
-    }
-
-    .reset-btn:hover {
-      background: var(--surface-2);
-      color: var(--text);
-      border-color: rgba(255, 255, 255, 0.22);
+      margin: 0 0 6px;
+      font-size: 1.7rem;
+      letter-spacing: -0.02em;
     }
 
     .subtitle {
-      margin: 0 0 18px 0;
-      font-size: 13px;
+      margin: 0 0 24px;
       color: var(--muted);
+      font-size: 0.95rem;
     }
 
-    .quick-level-box {
-      background: rgba(255, 255, 255, 0.025);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      margin-bottom: 16px;
-    }
-
-    .quick-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-    }
-
-    .quick-label {
-      font-size: 12px;
-      font-weight: 600;
-      color: #cbd5e1;
-    }
-
-    .quick-hint {
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    .level-buttons {
+    .grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+      margin-bottom: 18px;
     }
 
-    .level-btn {
-      padding: 8px 10px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
+    .card {
       background: var(--surface);
-      color: #cbd5e1;
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s ease;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
     }
 
-    .level-btn:hover {
-      background: var(--surface-2);
-      color: var(--text);
-      border-color: rgba(255, 255, 255, 0.2);
-      transform: translateY(-1px);
-    }
-
-    .level-btn.active {
-      background: var(--accent-soft);
-      border-color: var(--border-focus);
-      color: #93c5fd;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
+    .card-title {
+      margin: 0 0 14px;
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
     }
 
     .field {
-      margin-top: 14px;
+      margin-bottom: 12px;
     }
 
-    .grid-2 .field {
-      margin-top: 0;
+    .field:last-child {
+      margin-bottom: 0;
     }
 
     label {
       display: block;
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.2px;
-      color: #cbd5e1;
-      margin-bottom: 6px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 5px;
     }
 
-    input[type="number"]::-webkit-outer-spin-button,
-    input[type="number"]::-webkit-inner-spin-button {
-      -webkit-appearance: none;
-      margin: 0;
-    }
-
+    select,
     input[type="number"],
     input[type="text"] {
-      -moz-appearance: textfield;
-      appearance: textfield;
       width: 100%;
-      padding: 11px 13px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 14.5px;
-      font-weight: 500;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
-    }
-
-    input[type="number"]:hover,
-    input[type="text"]:hover {
-      border-color: rgba(255, 255, 255, 0.2);
-      background: var(--surface-2);
-    }
-
-    input[type="number"]:focus,
-    input[type="text"]:focus {
-      outline: none;
-      border-color: var(--border-focus);
-      box-shadow: 0 0 0 3px var(--accent-soft);
-      background: var(--surface-2);
-    }
-
-    .select-wrap {
-      position: relative;
-    }
-
-    .select-wrap select {
-      width: 100%;
-      padding: 11px 38px 11px 13px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 14px;
-      appearance: none;
-      -webkit-appearance: none;
-      cursor: pointer;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
-    }
-
-    .select-wrap select:hover {
-      border-color: rgba(255, 255, 255, 0.22);
-      background: var(--surface-2);
-    }
-
-    .select-wrap select:focus {
-      outline: none;
-      border-color: var(--border-focus);
-      box-shadow: 0 0 0 3px var(--accent-soft);
-      background: var(--surface-2);
-    }
-
-    .select-arrow {
-      position: absolute;
-      right: 12px;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 16px;
-      height: 16px;
-      color: var(--muted);
-      pointer-events: none;
-      transition: transform 0.22s ease, color 0.22s ease;
-    }
-
-    .select-wrap:hover .select-arrow {
-      color: var(--text);
-      transform: translateY(-50%) translateY(1px);
-    }
-
-    .select-wrap select:focus + .select-arrow {
-      color: #60a5fa;
-      transform: translateY(-50%) rotate(180deg);
-    }
-
-    .swap-row {
-      display: flex;
-      justify-content: center;
-      margin: 14px 0 2px 0;
-    }
-
-    .swap-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      background: var(--surface);
-      color: #cbd5e1;
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 7px 15px;
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .swap-btn:hover {
-      background: var(--surface-2);
-      color: var(--text);
-      border-color: rgba(255, 255, 255, 0.22);
-      transform: translateY(-1px);
-    }
-
-    .swap-btn svg {
-      width: 14px;
-      height: 14px;
-      transition: transform 0.3s ease;
-    }
-
-    .swap-btn.spinning svg {
-      transform: rotate(180deg);
-    }
-
-    .ads-toggle-row {
-      margin-top: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
       padding: 10px 12px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.025);
+      border-radius: 8px;
       border: 1px solid var(--border);
-      cursor: pointer;
-      user-select: none;
-      transition: background 0.2s ease, border-color 0.2s ease;
-    }
-
-    .ads-toggle-row:hover {
-      background: rgba(255, 255, 255, 0.05);
-      border-color: rgba(255, 255, 255, 0.16);
-    }
-
-    .ads-toggle-text {
-      font-size: 13px;
-      color: #cbd5e1;
-      font-weight: 500;
-    }
-
-    .ads-toggle-row input[type="checkbox"] {
-      accent-color: var(--accent);
-      width: 16px;
-      height: 16px;
-      cursor: pointer;
-    }
-
-    .ads-box {
-      display: none;
-      margin-top: 10px;
-      padding: 12px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid var(--border);
-      animation: fadeSlide 0.22s ease;
-    }
-
-    .ads-box.open {
-      display: block;
-    }
-
-    @keyframes fadeSlide {
-      from { opacity: 0; transform: translateY(-4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .result {
-      margin-top: 20px;
-      padding: 20px;
-      border-radius: 16px;
-      background: linear-gradient(180deg, rgba(59, 130, 246, 0.11) 0%, rgba(16, 20, 28, 0.92) 100%);
-      border: 1px solid rgba(96, 165, 250, 0.3);
-      text-align: center;
-      transition: border-color 0.25s ease, box-shadow 0.25s ease;
-    }
-
-    .result:hover {
-      border-color: rgba(96, 165, 250, 0.5);
-      box-shadow: 0 8px 28px rgba(37, 99, 235, 0.15);
-    }
-
-    .result-label {
-      font-size: 11.5px;
-      text-transform: uppercase;
-      letter-spacing: 0.7px;
-      color: #93c5fd;
-      font-weight: 600;
-    }
-
-    .result-value {
-      font-size: 34px;
-      font-weight: 800;
-      color: var(--text);
-      margin: 6px 0 10px 0;
-      letter-spacing: -0.5px;
-      transition: transform 0.18s ease;
-    }
-
-    .result-value.bump {
-      transform: scale(1.04);
-    }
-
-    .metrics {
-      display: flex;
-      justify-content: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      font-size: 12px;
-      color: #cbd5e1;
-    }
-
-    .metric-pill {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid var(--border);
-      padding: 5px 10px;
-      border-radius: 999px;
-    }
-
-    .ads-result {
-      margin-top: 10px;
-      font-size: 12.5px;
-      color: #93c5fd;
-    }
-
-    .copy-btn {
-      width: 100%;
-      margin-top: 16px;
-      padding: 11px 14px;
-      border-radius: 12px;
-      border: none;
-      background: var(--accent);
-      color: #fff;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.2s ease, transform 0.15s ease;
-    }
-
-    .copy-btn:hover {
-      background: #2563eb;
-      transform: translateY(-1px);
-    }
-
-    .copy-btn:active {
-      transform: translateY(0);
-    }
-
-    .copy-btn.copied {
-      background: var(--success);
-    }
-
-    .shortcut-hint {
-      margin-top: 7px;
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    .pros-card {
-      position: relative;
-      z-index: 30;
-      background: rgba(15, 18, 26, 0.92);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 18px 20px;
-    }
-
-    .pros-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      margin-bottom: 10px;
-      gap: 8px;
-    }
-
-    .pros-title {
-      font-size: 14px;
-      font-weight: 700;
-      color: #f1f5f9;
-      margin: 0;
-    }
-
-    .pros-sub {
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    .quick-chips {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-bottom: 10px;
-    }
-
-    .chip-btn {
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: #cbd5e1;
-      font-size: 11.5px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .chip-btn:hover {
       background: var(--surface-2);
       color: var(--text);
-      border-color: rgba(255, 255, 255, 0.2);
+      font-size: 0.95rem;
+      outline: none;
     }
 
-    .chip-btn.active {
-      background: var(--accent-soft);
-      border-color: var(--border-focus);
-      color: #93c5fd;
+    select:focus,
+    input:focus {
+      border-color: var(--accent);
     }
 
-    .search-box {
-      position: relative;
-    }
-
-    .suggestions-list {
-      display: none;
-      position: absolute;
-      left: 0;
-      right: 0;
-      top: calc(100% + 6px);
-      background: #141822;
-      border: 1px solid rgba(96, 165, 250, 0.35);
-      border-radius: 14px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.75);
-      z-index: 50;
-      max-height: 210px;
-      overflow-y: auto;
-      padding: 6px;
-    }
-
-    .suggestions-list.open {
-      display: block;
-      animation: fadeSlide 0.15s ease;
-    }
-
-    .suggestion-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 9px 11px;
+    .output-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
       border-radius: 10px;
-      cursor: pointer;
-      transition: background 0.15s ease;
-      font-size: 13px;
+      padding: 14px;
+      margin-bottom: 12px;
     }
 
-    .suggestion-item:hover,
-    .suggestion-item.selected {
-      background: rgba(59, 130, 246, 0.18);
-      color: #fff;
+    .output-main {
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: var(--accent-2);
     }
 
-    .suggestion-left {
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .stat {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .stat-val {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .actions {
       display: flex;
-      align-items: center;
-      gap: 8px;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    button {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    button:hover {
+      border-color: var(--accent);
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #061018;
+      border-color: var(--accent);
       font-weight: 600;
     }
 
-    .game-badge {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 2px 7px;
-      border-radius: 6px;
-      font-size: 10.5px;
-      font-weight: 700;
-      background: rgba(255, 255, 255, 0.08);
-      color: #cbd5e1;
+    .preset-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
     }
 
-    .suggestion-meta {
-      font-size: 11.5px;
-      color: var(--muted);
+    .chip {
+      font-size: 0.82rem;
+      padding: 6px 10px;
+      border-radius: 999px;
     }
 
-    .suggestion-empty {
-      padding: 10px 12px;
-      font-size: 12.5px;
-      color: var(--muted);
-      text-align: center;
-    }
-
-    .pro-active-banner {
-      display: none;
-      margin-top: 12px;
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: rgba(59, 130, 246, 0.1);
-      border: 1px solid rgba(96, 165, 250, 0.25);
-      font-size: 12px;
-      color: #cbd5e1;
-      line-height: 1.45;
-    }
-
-    .pro-active-banner.visible {
-      display: block;
-    }
-
-    .info-card {
-      position: relative;
-      z-index: 1;
-      background: rgba(15, 18, 26, 0.92);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px 20px;
-    }
-
-    .info-title {
-      font-size: 13px;
-      font-weight: 700;
-      color: #e2e8f0;
-      margin: 0 0 10px 0;
-    }
-
-    .info-list {
-      margin: 0;
-      padding-left: 16px;
-      font-size: 12.5px;
-      line-height: 1.55;
-      color: var(--muted);
-    }
-
-    .info-list li + li {
-      margin-top: 6px;
-    }
-
-    .info-list strong {
-      color: #cbd5e1;
-    }
-
-    footer {
-      position: relative;
-      z-index: 1;
-      text-align: center;
-      font-size: 11.5px;
-      color: #64748b;
-      padding: 2px 6px;
+    .status {
+      font-size: 0.82rem;
+      color: var(--accent-2);
+      min-height: 18px;
+      margin-top: 8px;
     }
   </style>
 </head>
 <body>
-  <div class="bg-grid"></div>
-  <div class="bg-orb orb-1"></div>
-  <div class="bg-orb orb-2"></div>
+  <main class="container">
+    <h1>FPS Sensitivity Converter</h1>
+    <p class="subtitle">Convert between Aimlabs and major FPS games with cm/360°, cm difference, eDPI, ADS multiplier, and shareable URLs.</p>
 
-  <div class="page-wrap">
-    <main class="card">
-      <div class="card-top">
-        <div class="brand-title">
-          <svg class="brand-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
-            <defs>
-              <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#60a5fa" />
-                <stop offset="100%" stop-color="#2563eb" />
-              </linearGradient>
-            </defs>
-            <rect x="4" y="4" width="56" height="56" rx="16" fill="#0f141e" stroke="rgba(96, 165, 250, 0.35)" stroke-width="1.5" />
-            <circle cx="32" cy="32" r="14" stroke="url(#logoGrad)" stroke-width="2.2" stroke-dasharray="52 14" stroke-linecap="round" />
-            <line x1="32" y1="11" x2="32" y2="17" stroke="#93c5fd" stroke-width="2" stroke-linecap="round" />
-            <line x1="32" y1="47" x2="32" y2="53" stroke="#93c5fd" stroke-width="2" stroke-linecap="round" />
-            <line x1="11" y1="32" x2="17" y2="32" stroke="#93c5fd" stroke-width="2" stroke-linecap="round" />
-            <line x1="47" y1="32" x2="53" y2="32" stroke="#93c5fd" stroke-width="2" stroke-linecap="round" />
-            <path d="M24 28.5H39.5M36.5 25.5L39.5 28.5L36.5 31.5" stroke="#f1f5f9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="M40 35.5H24.5M27.5 32.5L24.5 35.5L27.5 38.5" stroke="#60a5fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
-          <h1>Convertisseur Sensi FPS</h1>
-        </div>
-        <button type="button" class="reset-btn" id="resetBtn">Réinitialiser</button>
-      </div>
-      <p class="subtitle">Garde la même sensation de visée d'un jeu à l'autre</p>
-
-      <div class="quick-level-box">
-        <div class="quick-top">
-          <span class="quick-label">Tu ne sais pas quelle sensi prendre ?</span>
-          <span class="quick-hint">Repère 800 DPI</span>
-        </div>
-        <div class="level-buttons">
-          <button type="button" class="level-btn" data-cm="52">Faible (~52 cm)</button>
-          <button type="button" class="level-btn" data-cm="35">Moyenne (~35 cm)</button>
-          <button type="button" class="level-btn" data-cm="20">Forte (~20 cm)</button>
-        </div>
-      </div>
-
-      <div class="grid-2">
+    <section class="grid">
+      <div class="card">
+        <h2 class="card-title">Source</h2>
         <div class="field">
-          <label for="dpi">DPI souris</label>
-          <input id="dpi" type="number" value="800" step="50" min="1" />
+          <label for="fromGame">From Game</label>
+          <select id="fromGame"></select>
         </div>
         <div class="field">
-          <label for="sourceSens">Sensi actuelle</label>
-          <input id="sourceSens" type="number" value="1.5" step="0.01" min="0.001" />
+          <label for="fromDpi">DPI</label>
+          <input id="fromDpi" type="number" min="100" max="32000" step="50" value="800" />
+        </div>
+        <div class="field">
+          <label for="fromSens">In-Game Sensitivity</label>
+          <input id="fromSens" type="number" min="0.0001" step="0.01" value="1.0" />
+        </div>
+        <div class="field">
+          <label for="fromAds">ADS Multiplier</label>
+          <input id="fromAds" type="number" min="0.05" max="5" step="0.05" value="1.0" />
         </div>
       </div>
 
-      <div class="field">
-        <label for="sourceGame">Jeu actuel</label>
-        <div class="select-wrap">
-          <select id="sourceGame">
-            <option value="cs2">Counter-Strike 2 (CS2)</option>
-            <option value="valorant">Valorant</option>
-            <option value="apex">Apex Legends</option>
-            <option value="ow2">Overwatch 2</option>
-            <option value="cod">Call of Duty / Warzone</option>
-            <option value="fortnite">Fortnite</option>
-            <option value="r6">Rainbow Six Siege</option>
-            <option value="thefinals">THE FINALS</option>
-            <option value="halo">Halo Infinite</option>
-            <option value="pubg">PUBG</option>
-          </select>
-          <svg class="select-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polyline points="6 9 12 15 18 9"></polyline>
-          </svg>
+      <div class="card">
+        <h2 class="card-title">Target</h2>
+        <div class="field">
+          <label for="toGame">To Game</label>
+          <select id="toGame"></select>
+        </div>
+        <div class="field">
+          <label for="toDpi">Target DPI</label>
+          <input id="toDpi" type="number" min="100" max="32000" step="50" value="800" />
+        </div>
+        <div class="field">
+          <label for="toAds">Target ADS Multiplier</label>
+          <input id="toAds" type="number" min="0.05" max="5" step="0.05" value="1.0" />
         </div>
       </div>
-
-      <div class="swap-row">
-        <button id="swapBtn" class="swap-btn" type="button">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M7 16V4m0 0L3 8m4-4l4 4M17 8v12m0 0l4-4m-4 4l-4-4"></path>
-          </svg>
-          <span>Inverser les jeux</span>
-        </button>
-      </div>
-
-      <div class="field">
-        <label for="targetGame">Jeu cible</label>
-        <div class="select-wrap">
-          <select id="targetGame">
-            <option value="valorant">Valorant</option>
-            <option value="cs2">Counter-Strike 2 (CS2)</option>
-            <option value="apex">Apex Legends</option>
-            <option value="ow2">Overwatch 2</option>
-            <option value="cod">Call of Duty / Warzone</option>
-            <option value="fortnite">Fortnite</option>
-            <option value="r6">Rainbow Six Siege</option>
-            <option value="thefinals">THE FINALS</option>
-            <option value="halo">Halo Infinite</option>
-            <option value="pubg">PUBG</option>
-          </select>
-          <svg class="select-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polyline points="6 9 12 15 18 9"></polyline>
-          </svg>
-        </div>
-      </div>
-
-      <label class="ads-toggle-row" for="adsToggle">
-        <span class="ads-toggle-text">Inclure un multiplicateur visée / ADS</span>
-        <input id="adsToggle" type="checkbox" />
-      </label>
-
-      <div class="ads-box" id="adsBox">
-        <label for="adsMult">Multiplicateur ADS actuel (ex. 1.0 = identique, 0.8 = 80%)</label>
-        <input id="adsMult" type="number" value="1.0" step="0.05" min="0.1" max="3" />
-      </div>
-
-      <div class="result">
-        <div class="result-label">Sensibilité cible</div>
-        <div class="result-value" id="targetSensValue">0.471</div>
-
-        <div class="metrics">
-          <span class="metric-pill" id="cm360Value">360° : 34.6 cm</span>
-          <span class="metric-pill" id="diffCmValue">Écart : +0.0 cm</span>
-          <span class="metric-pill" id="edpiValue">eDPI : 377</span>
-        </div>
-
-        <div class="ads-result" id="adsResult" style="display: none;"></div>
-
-        <button id="copyBtn" class="copy-btn" type="button">Copier la sensibilité</button>
-        <div class="shortcut-hint">Raccourci : Ctrl+C / Cmd+C hors champ texte</div>
-      </div>
-    </main>
-
-    <section class="pros-card" aria-label="Rechercher un joueur pro">
-      <div class="pros-header">
-        <h2 class="pros-title">Rechercher un joueur pro</h2>
-        <span class="pros-sub">Tape #v (jeux) ou un pseudo</span>
-      </div>
-
-      <div class="quick-chips" id="quickChips">
-        <button type="button" class="chip-btn active" data-tag="">Tous</button>
-        <button type="button" class="chip-btn" data-tag="valorant">Valorant</button>
-        <button type="button" class="chip-btn" data-tag="cs2">CS2</button>
-        <button type="button" class="chip-btn" data-tag="apex">Apex</button>
-      </div>
-
-      <div class="search-box">
-        <input
-          id="proSearch"
-          type="text"
-          placeholder="Ex. #v, #valorant, TenZ, NiKo..."
-          autocomplete="off"
-        />
-        <div class="suggestions-list" id="suggestionsList" role="listbox"></div>
-      </div>
-
-      <div class="pro-active-banner" id="proBanner"></div>
     </section>
 
-    <section class="info-card" aria-label="Repères rapides">
-      <h2 class="info-title">Repères rapides cm / 360°</h2>
-      <ul class="info-list">
-        <li><strong>Faible (~45–60 cm) :</strong> précision maximale, grand tapis et mouvement du bras.</li>
-        <li><strong>Moyenne (~28–42 cm) :</strong> bon équilibre entre réflexes, tracking et contrôle.</li>
-        <li><strong>Forte (~15–25 cm) :</strong> rotation rapide, poignet ou espace réduit.</li>
-      </ul>
-    </section>
+    <section class="card">
+      <h2 class="card-title">Converted Result</h2>
+      <div class="output-box">
+        <div class="stat-label">Converted Sensitivity</div>
+        <div class="output-main" id="convertedSens">—</div>
+      </div>
 
-    <footer>
-      Calcul basé sur les angles de rotation standards — désactive l'accélération souris dans Windows.
-    </footer>
-  </div>
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-label">cm / 360°</div>
+          <div class="stat-val" id="cm360">—</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">cm Diff vs Source</div>
+          <div class="stat-val" id="cmDiff">—</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Source eDPI</div>
+          <div class="stat-val" id="edpi">—</div>
+        </div>
+      </div>
+
+      <div class="field" style="margin-top: 14px;">
+        <label for="proPreset">Pro & Aim Trainer Presets</label>
+        <select id="proPreset"></select>
+        <div class="preset-bar" id="quickPresets"></div>
+      </div>
+
+      <div class="actions">
+        <button type="button" id="swapBtn">Swap Games</button>
+        <button type="button" class="primary" id="copyUrlBtn">Copy Shareable URL</button>
+      </div>
+      <div class="status" id="statusMsg"></div>
+    </section>
+  </main>
 
   <script>
-    const YAW_FACTORS = {
-      cs2: 0.022,
-      apex: 0.022,
-      valorant: 0.07,
-      ow2: 0.0066,
-      cod: 0.0066,
-      fortnite: 0.005555,
-      r6: 0.0057295,
-      thefinals: 0.022,
-      halo: 0.025,
-      pubg: 0.002222
+    // Degrees turned per 1 sensitivity point in each game (yaw scalar)
+    // Aimlabs uses standard 0.022 deg/count scale at sensitivity 1.0
+    const GAMES = {
+      aimlabs:   { name: "Aimlabs",          degPerSens: 0.022 },
+      valorant:  { name: "VALORANT",         degPerSens: 0.07 },
+      cs2:       { name: "Counter-Strike 2", degPerSens: 0.022 },
+      apex:      { name: "Apex Legends",     degPerSens: 0.022 },
+      overwatch: { name: "Overwatch 2",      degPerSens: 0.0066 },
+      cod:       { name: "Call of Duty / WZ",degPerSens: 0.0066 },
+      fortnite:  { name: "Fortnite",         degPerSens: 0.555556 },
+      r6:        { name: "Rainbow Six Siege",degPerSens: 0.02 },
+      thefinals: { name: "THE FINALS",       degPerSens: 0.022 },
+      halo:      { name: "Halo Infinite",    degPerSens: 0.022 },
+      pubg:      { name: "PUBG",             degPerSens: 0.015 }
     };
 
-    const GAME_LABELS = {
-      cs2: "CS2",
-      valorant: "Valorant",
-      apex: "Apex",
-      ow2: "OW2",
-      cod: "CoD / WZ",
-      fortnite: "Fortnite",
-      r6: "R6",
-      thefinals: "The Finals",
-      halo: "Halo",
-      pubg: "PUBG"
+    const PRESETS = [
+      { label: "Aimlabs Benchmark (800 DPI)", game: "aimlabs", dpi: 800, sens: 1.55, ads: 1.0 },
+      { label: "Aimlabs Low-Sens (800 DPI)", game: "aimlabs", dpi: 800, sens: 1.15, ads: 1.0 },
+      { label: "Aimlabs High-Sens (1600 DPI)", game: "aimlabs", dpi: 1600, sens: 1.35, ads: 1.0 },
+      { label: "TenZ (VAL)", game: "valorant", dpi: 800, sens: 0.35, ads: 1.0 },
+      { label: "ZywOo (CS2)", game: "cs2", dpi: 400, sens: 2.0, ads: 1.0 },
+      { label: "ImperialHal (Apex)", game: "apex", dpi: 800, sens: 1.5, ads: 1.0 }
+    ];
+
+    const INCH_TO_CM = 2.54;
+
+    const els = {
+      fromGame: document.getElementById("fromGame"),
+      toGame: document.getElementById("toGame"),
+      fromDpi: document.getElementById("fromDpi"),
+      toDpi: document.getElementById("toDpi"),
+      fromSens: document.getElementById("fromSens"),
+      fromAds: document.getElementById("fromAds"),
+      toAds: document.getElementById("toAds"),
+      convertedSens: document.getElementById("convertedSens"),
+      cm360: document.getElementById("cm360"),
+      cmDiff: document.getElementById("cmDiff"),
+      edpi: document.getElementById("edpi"),
+      proPreset: document.getElementById("proPreset"),
+      quickPresets: document.getElementById("quickPresets"),
+      swapBtn: document.getElementById("swapBtn"),
+      copyUrlBtn: document.getElementById("copyUrlBtn"),
+      statusMsg: document.getElementById("statusMsg")
     };
 
-    const GAME_CATALOG = [
-      { id: "apex", label: "Apex Legends", tag: "apex", aliases: ["apex"] },
-      { id: "cod", label: "Call of Duty / Warzone", tag: "cod", aliases: ["cod", "warzone", "wz"] },
-      { id: "cs2", label: "Counter-Strike 2 (CS2)", tag: "cs2", aliases: ["cs2", "cs", "counter"] },
-      { id: "fortnite", label: "Fortnite", tag: "fortnite", aliases: ["fortnite", "fn"] },
-      { id: "halo", label: "Halo Infinite", tag: "halo", aliases: ["halo"] },
-      { id: "ow2", label: "Overwatch 2", tag: "ow2", aliases: ["ow2", "ow", "overwatch"] },
-      { id: "pubg", label: "PUBG", tag: "pubg", aliases: ["pubg"] },
-      { id: "r6", label: "Rainbow Six Siege", tag: "r6", aliases: ["r6", "siege", "rainbow"] },
-      { id: "thefinals", label: "THE FINALS", tag: "thefinals", aliases: ["thefinals", "finals", "the"] },
-      { id: "valorant", label: "Valorant", tag: "valorant", aliases: ["valorant", "val"] }
-    ];
+    function populateSelects() {
+      const entries = Object.entries(GAMES);
+      for (const [key, cfg] of entries) {
+        els.fromGame.add(new Option(cfg.name, key));
+        els.toGame.add(new Option(cfg.name, key));
+      }
+      els.fromGame.value = "aimlabs";
+      els.toGame.value = "valorant";
 
-    const PRO_PLAYERS = [
-      { id: "tenz", name: "TenZ", game: "valorant", dpi: 1600, sens: 0.25 },
-      { id: "aspas", name: "aspas", game: "valorant", dpi: 800, sens: 0.4 },
-      { id: "demon1", name: "Demon1", game: "valorant", dpi: 1600, sens: 0.16 },
-      { id: "scream", name: "ScreaM", game: "valorant", dpi: 800, sens: 0.35 },
-      { id: "chronicle", name: "Chronicle", game: "valorant", dpi: 800, sens: 0.28 },
-      { id: "derke", name: "Derke", game: "valorant", dpi: 400, sens: 0.56 },
-      { id: "less", name: "Less", game: "valorant", dpi: 800, sens: 0.24 },
-      { id: "yay", name: "yay", game: "valorant", dpi: 800, sens: 0.277 },
-      { id: "nawk", name: "nAts", game: "valorant", dpi: 800, sens: 0.35 },
-      { id: "zmjjkk", name: "ZmjjKK", game: "valorant", dpi: 1600, sens: 0.39 },
+      els.proPreset.add(new Option("Choose a preset...", ""));
+      PRESETS.forEach((p, idx) => {
+        els.proPreset.add(new Option(p.label, String(idx)));
 
-      { id: "niko", name: "NiKo", game: "cs2", dpi: 400, sens: 1.35 },
-      { id: "shroud", name: "shroud", game: "cs2", dpi: 450, sens: 2.3 },
-      { id: "s1mple", name: "s1mple", game: "cs2", dpi: 400, sens: 3.09 },
-      { id: "zywoo", name: "ZywOo", game: "cs2", dpi: 400, sens: 2.0 },
-      { id: "m0nesy", name: "m0NESY", game: "cs2", dpi: 400, sens: 2.0 },
-      { id: "ropz", name: "ropz", game: "cs2", dpi: 400, sens: 1.77 },
-      { id: "donk", name: "donk", game: "cs2", dpi: 800, sens: 1.25 },
-      { id: "device", name: "device", game: "cs2", dpi: 400, sens: 1.85 },
-      { id: "twistzz", name: "Twistzz", game: "cs2", dpi: 400, sens: 1.65 },
-      { id: "karrigan", name: "karrigan", game: "cs2", dpi: 400, sens: 1.6 },
-
-      { id: "imperialhal", name: "ImperialHal", game: "apex", dpi: 800, sens: 1.5 },
-      { id: "aceu", name: "aceu", game: "apex", dpi: 800, sens: 1.75 },
-      { id: "faide", name: "Faide", game: "apex", dpi: 800, sens: 1.5 },
-      { id: "taxi2g", name: "Taxi2G", game: "apex", dpi: 800, sens: 1.6 },
-      { id: "sweetdreams", name: "Sweetdreams", game: "apex", dpi: 400, sens: 2.2 },
-      { id: "zero", name: "Zero", game: "apex", dpi: 800, sens: 1.3 },
-      { id: "timmy", name: "iiTzTimmy", game: "apex", dpi: 800, sens: 1.4 },
-
-      { id: "proper", name: "Proper", game: "ow2", dpi: 1600, sens: 3.5 },
-      { id: "lip", name: "LIP", game: "ow2", dpi: 1600, sens: 2.5 },
-      { id: "kai", name: "Kai", game: "ow2", dpi: 800, sens: 4.5 },
-      { id: "supertf", name: "super", game: "ow2", dpi: 800, sens: 5.0 },
-      { id: "carpe", name: "Carpe", game: "ow2", dpi: 800, sens: 4.2 },
-
-      { id: "biffle", name: "Biffle", game: "cod", dpi: 800, sens: 6.5 },
-      { id: "aiden", name: "Aiden", game: "cod", dpi: 800, sens: 6.0 },
-      { id: "symfuhny", name: "Symfuhny", game: "cod", dpi: 800, sens: 7.0 },
-      { id: "huskkers", name: "HusKerrs", game: "cod", dpi: 800, sens: 6.2 },
-
-      { id: "bugha", name: "Bugha", game: "fortnite", dpi: 800, sens: 7.2 },
-      { id: "mongraal", name: "Mongraal", game: "fortnite", dpi: 800, sens: 8.4 },
-      { id: "peterbot", name: "Peterbot", game: "fortnite", dpi: 800, sens: 6.8 },
-
-      { id: "beaulo", name: "Beaulo", game: "r6", dpi: 400, sens: 12 },
-      { id: "spoitsu", name: "Spoit", game: "r6", dpi: 400, sens: 10 },
-      { id: "pengu", name: "Pengu", game: "r6", dpi: 400, sens: 9 },
-      { id: "shaiiko", name: "Shaiiko", game: "r6", dpi: 400, sens: 12 },
-
-      { id: "balise", name: "Balise", game: "thefinals", dpi: 800, sens: 12 },
-      { id: "lycommit", name: "Lycommit", game: "thefinals", dpi: 800, sens: 14 },
-
-      { id: "snakebite", name: "SnakeBite", game: "halo", dpi: 800, sens: 2.2 },
-      { id: "lucid", name: "Lucid", game: "halo", dpi: 800, sens: 2.5 },
-      { id: "formal", name: "FormaL", game: "halo", dpi: 800, sens: 2.0 },
-
-      { id: "choco", name: "chocoTaco", game: "pubg", dpi: 800, sens: 36 },
-      { id: "twire", name: "TGLTN", game: "pubg", dpi: 800, sens: 34 }
-    ];
-
-    const dpiInput = document.getElementById("dpi");
-    const sourceGameSelect = document.getElementById("sourceGame");
-    const sourceSensInput = document.getElementById("sourceSens");
-    const targetGameSelect = document.getElementById("targetGame");
-    const swapBtn = document.getElementById("swapBtn");
-    const resetBtn = document.getElementById("resetBtn");
-    const adsToggle = document.getElementById("adsToggle");
-    const adsBox = document.getElementById("adsBox");
-    const adsMultInput = document.getElementById("adsMult");
-
-    const targetSensValue = document.getElementById("targetSensValue");
-    const cm360Value = document.getElementById("cm360Value");
-    const diffCmValue = document.getElementById("diffCmValue");
-    const edpiValue = document.getElementById("edpiValue");
-    const adsResult = document.getElementById("adsResult");
-    const copyBtn = document.getElementById("copyBtn");
-    const levelButtons = document.querySelectorAll(".level-btn");
-
-    const quickChips = document.getElementById("quickChips");
-    const proSearch = document.getElementById("proSearch");
-    const suggestionsList = document.getElementById("suggestionsList");
-    const proBanner = document.getElementById("proBanner");
-
-    let currentConvertedSens = "";
-    let activeProId = null;
-    let currentMatches = [];
-    let selectedIndex = -1;
-
-    function clearLevelButtons() {
-      levelButtons.forEach(b => b.classList.remove("active"));
-    }
-
-    function setActiveChip(tag) {
-      quickChips.querySelectorAll(".chip-btn").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.tag === tag);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip";
+        btn.textContent = p.label;
+        btn.addEventListener("click", () => applyPreset(p));
+        els.quickPresets.appendChild(btn);
       });
     }
 
-    function triggerBump() {
-      targetSensValue.classList.remove("bump");
-      void targetSensValue.offsetWidth;
-      targetSensValue.classList.add("bump");
-      setTimeout(() => targetSensValue.classList.remove("bump"), 180);
+    function applyPreset(preset) {
+      els.fromGame.value = preset.game;
+      els.fromDpi.value = preset.dpi;
+      els.fromSens.value = preset.sens;
+      els.fromAds.value = preset.ads;
+      calculate();
     }
 
-    function syncUrlParams(dpi, sourceSens, sourceGame, targetGame, adsMult) {
-      const params = new URLSearchParams();
-      params.set("from", sourceGame);
-      params.set("to", targetGame);
-      params.set("dpi", String(dpi));
-      params.set("sens", String(sourceSens));
-      if (adsToggle.checked && !isNaN(adsMult) && adsMult > 0) {
-        params.set("ads", String(adsMult));
-      }
-      const newUrl = `${window.location.pathname}?${params.toString()}`;
-      window.history.replaceState({}, "", newUrl);
+    function calcCm360(gameKey, dpi, sens) {
+      const degPerCount = GAMES[gameKey].degPerSens * sens;
+      if (degPerCount <= 0 || dpi <= 0) return 0;
+      const countsFor360 = 360 / degPerCount;
+      const inchesFor360 = countsFor360 / dpi;
+      return inchesFor360 * INCH_TO_CM;
     }
 
-    function loadUrlParams() {
-      const params = new URLSearchParams(window.location.search);
-      const from = params.get("from");
-      const to = params.get("to");
-      const dpi = parseFloat(params.get("dpi"));
-      const sens = parseFloat(params.get("sens"));
-      const ads = parseFloat(params.get("ads"));
-
-      if (from && YAW_FACTORS[from]) sourceGameSelect.value = from;
-      if (to && YAW_FACTORS[to]) targetGameSelect.value = to;
-      if (!isNaN(dpi) && dpi > 0) dpiInput.value = dpi;
-      if (!isNaN(sens) && sens > 0) sourceSensInput.value = sens;
-      if (!isNaN(ads) && ads > 0) {
-        adsToggle.checked = true;
-        adsBox.classList.add("open");
-        adsMultInput.value = ads;
-      }
-    }
-
-    function updateProBanner(targetSens) {
-      const pro = PRO_PLAYERS.find(p => p.id === activeProId);
-      if (!pro) {
-        proBanner.classList.remove("visible");
-        proBanner.textContent = "";
-        return;
-      }
-      const mainGameLabel = GAME_LABELS[pro.game] || pro.game;
-      const targetGameLabel = GAME_LABELS[targetGameSelect.value] || targetGameSelect.value;
-      proBanner.classList.add("visible");
-      proBanner.innerHTML = `<strong>${pro.name}</strong> joue à <span class="game-badge">${mainGameLabel}</span> (${pro.sens} @ ${pro.dpi} DPI) — sensi sur <strong>${targetGameLabel}</strong> : <strong>${targetSens}</strong>.`;
+    function calcSensFromCm360(gameKey, dpi, targetCm360) {
+      if (targetCm360 <= 0 || dpi <= 0) return 0;
+      const inchesFor360 = targetCm360 / INCH_TO_CM;
+      const countsFor360 = inchesFor360 * dpi;
+      const degPerCount = 360 / countsFor360;
+      return degPerCount / GAMES[gameKey].degPerSens;
     }
 
     function calculate() {
-      const dpi = parseFloat(dpiInput.value);
-      const sourceFactor = YAW_FACTORS[sourceGameSelect.value];
-      const sourceSens = parseFloat(sourceSensInput.value);
-      const targetFactor = YAW_FACTORS[targetGameSelect.value];
+      const fromKey = els.fromGame.value;
+      const toKey = els.toGame.value;
+      const fromDpi = parseFloat(els.fromDpi.value) || 800;
+      const toDpi = parseFloat(els.toDpi.value) || 800;
+      const fromSens = parseFloat(els.fromSens.value) || 0;
+      const fromAds = parseFloat(els.fromAds.value) || 1;
+      const toAds = parseFloat(els.toAds.value) || 1;
 
-      if (isNaN(dpi) || isNaN(sourceSens) || dpi <= 0 || sourceSens <= 0) {
-        targetSensValue.textContent = "—";
-        cm360Value.textContent = "360° : —";
-        diffCmValue.textContent = "Écart : —";
-        edpiValue.textContent = "eDPI : —";
-        adsResult.style.display = "none";
-        proBanner.classList.remove("visible");
-        currentConvertedSens = "";
-        return;
-      }
+      const effectiveFromSens = fromSens * fromAds;
+      const sourceCm360 = calcCm360(fromKey, fromDpi, effectiveFromSens);
+      const baseConvertedSens = calcSensFromCm360(toKey, toDpi, sourceCm360);
+      const finalSens = toAds > 0 ? baseConvertedSens / toAds : baseConvertedSens;
 
-      const targetSens = sourceSens * (sourceFactor / targetFactor);
-      const sourceCm360 = (360 / (sourceSens * dpi * sourceFactor)) * 2.54;
-      const cm360 = (360 / (targetSens * dpi * targetFactor)) * 2.54;
-      const diffCm = cm360 - sourceCm360;
-      const edpi = dpi * targetSens;
+      const targetCm360 = calcCm360(toKey, toDpi, finalSens * toAds);
+      const diff = targetCm360 - sourceCm360;
+      const sourceEdpi = fromDpi * fromSens;
 
-      currentConvertedSens = targetSens.toFixed(3);
-      targetSensValue.textContent = currentConvertedSens;
-      cm360Value.textContent = "360° : " + cm360.toFixed(1) + " cm";
-      const sign = diffCm > 0.04 ? "+" : "";
-      diffCmValue.textContent = "Écart : " + sign + diffCm.toFixed(1) + " cm";
-      edpiValue.textContent = "eDPI : " + Math.round(edpi);
-
-      const adsMult = parseFloat(adsMultInput.value);
-      if (adsToggle.checked) {
-        if (!isNaN(adsMult) && adsMult > 0) {
-          const targetAdsSens = targetSens * adsMult;
-          adsResult.style.display = "block";
-          adsResult.textContent = "Visée (ADS) cible : " + targetAdsSens.toFixed(3);
-        } else {
-          adsResult.style.display = "none";
-        }
-      } else {
-        adsResult.style.display = "none";
-      }
-
-      syncUrlParams(dpi, sourceSens, sourceGameSelect.value, targetGameSelect.value, adsMult);
-      updateProBanner(currentConvertedSens);
-      triggerBump();
+      els.convertedSens.textContent = finalSens > 0 ? finalSens.toFixed(4).replace(/\.?0+$/, "") : "—";
+      els.cm360.textContent = sourceCm360 > 0 ? `${sourceCm360.toFixed(2)} cm` : "—";
+      els.cmDiff.textContent = sourceCm360 > 0 ? `${diff >= 0 ? "+" : ""}${diff.toFixed(2)} cm` : "—";
+      els.edpi.textContent = sourceEdpi > 0 ? Math.round(sourceEdpi).toLocaleString() : "—";
     }
 
-    function copySens() {
-      if (!currentConvertedSens) return;
-      navigator.clipboard.writeText(currentConvertedSens);
-      copyBtn.textContent = "Copié (" + currentConvertedSens + ")";
-      copyBtn.classList.add("copied");
-      setTimeout(() => {
-        copyBtn.textContent = "Copier la sensibilité";
-        copyBtn.classList.remove("copied");
-      }, 1500);
+    function loadFromUrl() {
+      const q = new URLSearchParams(window.location.search);
+      if (q.get("from") && GAMES[q.get("from")]) els.fromGame.value = q.get("from");
+      if (q.get("to") && GAMES[q.get("to")]) els.toGame.value = q.get("to");
+      if (q.get("dpi")) els.fromDpi.value = q.get("dpi");
+      if (q.get("tdpi")) els.toDpi.value = q.get("tdpi");
+      if (q.get("sens")) els.fromSens.value = q.get("sens");
+      if (q.get("ads")) els.fromAds.value = q.get("ads");
+      if (q.get("tads")) els.toAds.value = q.get("tads");
     }
 
-    function selectProPlayer(pro) {
-      activeProId = pro.id;
-      proSearch.value = pro.name;
-      dpiInput.value = pro.dpi;
-      sourceGameSelect.value = pro.game;
-      sourceSensInput.value = pro.sens;
-
-      if (targetGameSelect.value === pro.game) {
-        targetGameSelect.value = pro.game === "valorant" ? "cs2" : "valorant";
-      }
-
-      clearLevelButtons();
-      closeSuggestions();
-      calculate();
-    }
-
-    function selectGameHashtag(gameObj) {
-      proSearch.value = `#${gameObj.tag} `;
-      setActiveChip(gameObj.tag);
-      proSearch.focus();
-      openSuggestions();
-    }
-
-    function findExactGame(tag) {
-      if (!tag) return null;
-      return GAME_CATALOG.find(g => g.tag === tag || g.aliases.includes(tag)) || null;
-    }
-
-    function openSuggestions() {
-      const raw = proSearch.value.trim().toLowerCase();
-
-      if (raw.startsWith("#")) {
-        const afterHash = raw.slice(1);
-        const spaceIdx = afterHash.indexOf(" ");
-
-        if (spaceIdx === -1) {
-          const prefix = afterHash.trim();
-          const sortedGames = [...GAME_CATALOG].sort((a, b) =>
-            a.label.localeCompare(b.label, "fr", { sensitivity: "base" })
-          );
-
-          const matchingGames = prefix
-            ? sortedGames.filter(g =>
-                g.label.toLowerCase().startsWith(prefix) ||
-                g.aliases.some(al => al.startsWith(prefix))
-              )
-            : sortedGames;
-
-          currentMatches = matchingGames.map(g => ({ type: "game", data: g }));
-          selectedIndex = currentMatches.length > 0 ? 0 : -1;
-          renderSuggestions("game");
-          suggestionsList.classList.add("open");
-          return;
-        }
-
-        const tagPart = afterHash.slice(0, spaceIdx).trim();
-        const namePart = afterHash.slice(spaceIdx + 1).trim();
-        const matchedGame = findExactGame(tagPart);
-
-        const sortedPlayers = [...PRO_PLAYERS].sort((a, b) =>
-          a.name.localeCompare(b.name, "fr", { sensitivity: "base" })
-        );
-
-        const filteredPlayers = matchedGame
-          ? sortedPlayers.filter(p =>
-              p.game === matchedGame.id &&
-              (!namePart || p.name.toLowerCase().includes(namePart))
-            )
-          : [];
-
-        currentMatches = filteredPlayers.map(p => ({ type: "player", data: p }));
-        selectedIndex = currentMatches.length > 0 ? 0 : -1;
-        renderSuggestions("player");
-        suggestionsList.classList.add("open");
-        return;
-      }
-
-      const sortedPlayers = [...PRO_PLAYERS].sort((a, b) =>
-        a.name.localeCompare(b.name, "fr", { sensitivity: "base" })
-      );
-
-      const players = raw
-        ? sortedPlayers.filter(p => p.name.toLowerCase().includes(raw))
-        : sortedPlayers.slice(0, 5);
-
-      currentMatches = players.map(p => ({ type: "player", data: p }));
-      selectedIndex = currentMatches.length > 0 ? 0 : -1;
-      renderSuggestions("player");
-      suggestionsList.classList.add("open");
-    }
-
-    function closeSuggestions() {
-      suggestionsList.classList.remove("open");
-      selectedIndex = -1;
-    }
-
-    function renderSuggestions(mode) {
-      suggestionsList.innerHTML = "";
-
-      if (currentMatches.length === 0) {
-        const empty = document.createElement("div");
-        empty.className = "suggestion-empty";
-        empty.textContent = mode === "game"
-          ? "Aucun jeu trouvé avec cette lettre"
-          : "Aucun joueur trouvé";
-        suggestionsList.appendChild(empty);
-        return;
-      }
-
-      currentMatches.forEach((entry, idx) => {
-        const item = document.createElement("div");
-        item.className = "suggestion-item" + (idx === selectedIndex ? " selected" : "");
-        item.setAttribute("role", "option");
-
-        const left = document.createElement("div");
-        left.className = "suggestion-left";
-
-        if (entry.type === "game") {
-          const g = entry.data;
-          const nameSpan = document.createElement("span");
-          nameSpan.textContent = g.label;
-
-          const badge = document.createElement("span");
-          badge.className = "game-badge";
-          badge.textContent = `#${g.tag}`;
-
-          left.appendChild(nameSpan);
-          left.appendChild(badge);
-
-          const meta = document.createElement("span");
-          meta.className = "suggestion-meta";
-          meta.textContent = "Filtrer le jeu";
-
-          item.appendChild(left);
-          item.appendChild(meta);
-
-          item.addEventListener("mousedown", (e) => {
-            e.preventDefault();
-            selectGameHashtag(g);
-          });
-        } else {
-          const pro = entry.data;
-          const nameSpan = document.createElement("span");
-          nameSpan.textContent = pro.name;
-
-          const badge = document.createElement("span");
-          badge.className = "game-badge";
-          badge.textContent = GAME_LABELS[pro.game] || pro.game;
-
-          left.appendChild(nameSpan);
-          left.appendChild(badge);
-
-          const meta = document.createElement("span");
-          meta.className = "suggestion-meta";
-          meta.textContent = `${pro.sens} · ${pro.dpi} DPI`;
-
-          item.appendChild(left);
-          item.appendChild(meta);
-
-          item.addEventListener("mousedown", (e) => {
-            e.preventDefault();
-            selectProPlayer(pro);
-          });
-        }
-
-        suggestionsList.appendChild(item);
+    function copyShareUrl() {
+      const params = new URLSearchParams({
+        from: els.fromGame.value,
+        to: els.toGame.value,
+        dpi: els.fromDpi.value,
+        tdpi: els.toDpi.value,
+        sens: els.fromSens.value,
+        ads: els.fromAds.value,
+        tads: els.toAds.value
+      });
+      const url = `${window.location.origin}${window.location.pathname}?${params.toString()}`;
+      navigator.clipboard?.writeText(url).then(() => {
+        els.statusMsg.textContent = "Shareable URL copied!";
+        setTimeout(() => { els.statusMsg.textContent = ""; }, 2200);
+      }).catch(() => {
+        els.statusMsg.textContent = url;
       });
     }
 
-    function activateEntry(entry) {
-      if (!entry) return;
-      if (entry.type === "game") {
-        selectGameHashtag(entry.data);
-      } else {
-        selectProPlayer(entry.data);
-      }
-    }
+    els.swapBtn.addEventListener("click", () => {
+      const prevFrom = els.fromGame.value;
+      const prevDpi = els.fromDpi.value;
+      const prevAds = els.fromAds.value;
+      const convertedVal = parseFloat(els.convertedSens.textContent);
 
-    quickChips.querySelectorAll(".chip-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const tag = btn.dataset.tag;
-        setActiveChip(tag);
-        if (!tag) {
-          proSearch.value = "";
-          activeProId = null;
-          openSuggestions();
-        } else {
-          proSearch.value = `#${tag} `;
-          proSearch.focus();
-          openSuggestions();
-        }
-        calculate();
-      });
-    });
-
-    proSearch.addEventListener("focus", openSuggestions);
-    proSearch.addEventListener("input", () => {
-      if (!proSearch.value.trim().startsWith("#")) {
-        setActiveChip("");
-      }
-      openSuggestions();
-    });
-
-    proSearch.addEventListener("keydown", (e) => {
-      if (!suggestionsList.classList.contains("open")) {
-        if (e.key === "ArrowDown") openSuggestions();
-        return;
+      els.fromGame.value = els.toGame.value;
+      els.fromDpi.value = els.toDpi.value;
+      els.fromAds.value = els.toAds.value;
+      if (!Number.isNaN(convertedVal) && convertedVal > 0) {
+        els.fromSens.value = convertedVal;
       }
 
-      if (e.key === "ArrowDown") {
-        e.preventDefault();
-        if (currentMatches.length > 0) {
-          selectedIndex = (selectedIndex + 1) % currentMatches.length;
-          renderSuggestions(currentMatches[0].type);
-        }
-      } else if (e.key === "ArrowUp") {
-        e.preventDefault();
-        if (currentMatches.length > 0) {
-          selectedIndex = (selectedIndex - 1 + currentMatches.length) % currentMatches.length;
-          renderSuggestions(currentMatches[0].type);
-        }
-      } else if (e.key === "Enter") {
-        e.preventDefault();
-        if (selectedIndex >= 0 && currentMatches[selectedIndex]) {
-          activateEntry(currentMatches[selectedIndex]);
-        }
-      } else if (e.key === "Escape") {
-        closeSuggestions();
-      }
-    });
-
-    document.addEventListener("click", (e) => {
-      if (!e.target.closest(".search-box")) {
-        closeSuggestions();
-      }
-    });
-
-    document.addEventListener("keydown", (e) => {
-      const activeTag = document.activeElement?.tagName;
-      const isTyping = activeTag === "INPUT" || activeTag === "SELECT" || activeTag === "TEXTAREA";
-      if (!isTyping && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "c") {
-        if (currentConvertedSens) {
-          e.preventDefault();
-          copySens();
-        }
-      }
-    });
-
-    levelButtons.forEach(btn => {
-      btn.addEventListener("click", () => {
-        const desiredCm = parseFloat(btn.dataset.cm);
-        const dpi = parseFloat(dpiInput.value) > 0 ? parseFloat(dpiInput.value) : 800;
-        const sourceFactor = YAW_FACTORS[sourceGameSelect.value];
-
-        const computedSens = (360 / ((desiredCm / 2.54) * dpi * sourceFactor));
-        sourceSensInput.value = Number(computedSens.toFixed(3));
-
-        activeProId = null;
-        clearLevelButtons();
-        btn.classList.add("active");
-        calculate();
-      });
-    });
-
-    adsToggle.addEventListener("change", () => {
-      adsBox.classList.toggle("open", adsToggle.checked);
+      els.toGame.value = prevFrom;
+      els.toDpi.value = prevDpi;
+      els.toAds.value = prevAds;
       calculate();
     });
 
-    [dpiInput, sourceGameSelect, sourceSensInput, targetGameSelect, adsMultInput].forEach(el => {
-      el.addEventListener("input", () => {
-        if (el === sourceSensInput || el === sourceGameSelect) {
-          clearLevelButtons();
-        }
-        calculate();
-      });
-      el.addEventListener("change", calculate);
+    els.proPreset.addEventListener("change", (e) => {
+      const preset = PRESETS[Number(e.target.value)];
+      if (preset) applyPreset(preset);
     });
 
-    swapBtn.addEventListener("click", () => {
-      const temp = sourceGameSelect.value;
-      sourceGameSelect.value = targetGameSelect.value;
-      targetGameSelect.value = temp;
+    els.copyUrlBtn.addEventListener("click", copyShareUrl);
 
-      swapBtn.classList.add("spinning");
-      setTimeout(() => swapBtn.classList.remove("spinning"), 300);
+    [els.fromGame, els.toGame, els.fromDpi, els.toDpi, els.fromSens, els.fromAds, els.toAds]
+      .forEach((el) => el.addEventListener("input", calculate));
 
-      calculate();
-    });
-
-    resetBtn.addEventListener("click", () => {
-      dpiInput.value = 800;
-      sourceSensInput.value = 1.5;
-      sourceGameSelect.value = "cs2";
-      targetGameSelect.value = "valorant";
-      adsToggle.checked = false;
-      adsBox.classList.remove("open");
-      adsMultInput.value = 1.0;
-      proSearch.value = "";
-      activeProId = null;
-      setActiveChip("");
-      clearLevelButtons();
-      closeSuggestions();
-      calculate();
-    });
-
-    copyBtn.addEventListener("click", copySens);
-
-    loadUrlParams();
+    populateSelects();
+    loadFromUrl();
     calculate();
   </script>
 </body>
